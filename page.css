@@ -442,8 +442,8 @@
      numeral in the middle, the note at the bottom — which is how a machine
      that measures something would lay itself out. */
   .sd-plan__sticky { align-items: stretch; }
-  .sd-plan__grid { grid-template-columns: .82fr 1.18fr; gap: var(--sp-8); align-content: stretch; }
-  .sd-plan__read { grid-template-rows: auto 1fr auto; gap: var(--sp-4); }
+  .sd-plan__grid { grid-template-columns: .62fr 1.38fr; gap: var(--sp-8); align-content: stretch; }
+  .sd-plan__read { grid-template-rows: 1fr auto; gap: var(--sp-4); }
   .sd-plan__mid { align-content: center; }
   .sd-rail { align-self: center; }
   .sd-steps { gap: var(--sp-6); }
