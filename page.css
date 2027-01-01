@@ -1,0 +1,485 @@
+/* ==========================================================================
+   page.css — عيادة سِنان للأسنان · صفحة الحركة (مرحلة 5، النموذج الثاني)
+   Everything structural comes from the design system. This file holds the
+   clinic's accent, the page composition, and this page's motion layer.
+   The language is the opposite of the coffee page on purpose: light paper,
+   hairline rules, small type, and movement that only ever reports a fact
+   (a line drawn, a measurement reached, a step reached). No library, no
+   per-frame JavaScript: every scroll motion is a CSS scroll-driven animation
+   on the compositor, and every one has a static state that is complete.
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ ACCENT
+   One slot, three values, in both theme scopes. Contrast computed (WCAG 2.1):
+   #0B5563 on paper = 8.42:1 — AA as text and as a filled button with white on
+   it. #63C7D6 on #0B0B0C = 10.00:1. */
+:root {
+  --accent: #0B5563;
+  --accent-hover: #08414C;
+  --accent-soft: #E7F2F4;
+  --on-accent: #FFFFFF;
+  --sd-wash: #F3F8F9;
+  --sd-enamel: color-mix(in oklab, var(--accent) 20%, var(--paper));
+  --sd-dentin: color-mix(in oklab, var(--accent) 8%, var(--paper));
+  --sd-edge: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+[data-theme="dark"] {
+  --accent: #63C7D6;
+  --accent-hover: #86DCE8;
+  --accent-soft: #0F2A2F;
+  --on-accent: #0B0B0C;
+  --sd-wash: #0E1416;
+  --sd-enamel: color-mix(in oklab, var(--accent) 22%, var(--paper));
+  --sd-dentin: color-mix(in oklab, var(--accent) 9%, var(--paper));
+  --sd-edge: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+/* A theme scope re-declares the tokens, but `color` was already computed on
+   body against the root scope. Every themed block restates it. */
+[data-theme="dark"] { color: var(--text); }
+
+/* ------------------------------------------------------------------- SHELL */
+.sd-demo {
+  background: #0F1113;
+  color: rgba(255, 255, 255, .74);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  text-align: center;
+  padding-block: var(--sp-2);
+  padding-inline: var(--gutter);
+}
+/* The system header blurs its background; a 10px backdrop blur on every scroll
+   frame is the one real cost in a page like this, and a solid surface on a
+   paper page reads the same. */
+.sd-head { background: var(--paper); backdrop-filter: none; }
+.sd-head__in { min-block-size: 3.5rem; }
+.sd-brand { display: inline-flex; align-items: center; gap: var(--sp-3); text-decoration: none; color: inherit; }
+.sd-brand__mark {
+  inline-size: 2rem; block-size: 2rem; flex: none;
+  display: grid; place-items: center;
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+  color: var(--accent);
+}
+.sd-brand__mark svg { inline-size: 1.1rem; block-size: 1.1rem; }
+.sd-brand__name { display: flex; flex-direction: column; line-height: 1.25; }
+.sd-brand__name b { font-size: var(--fs-3); font-weight: var(--fw-bold); }
+.sd-brand__name span { font-size: var(--fs-micro); color: var(--text-muted); }
+.sd-nav a { font-size: var(--fs-1); }
+.sd-nav a:hover { color: var(--accent); }
+.sd-head .nav-toggle { border-radius: var(--r-sm); }
+@media (max-width: 420px) { .sd-head__cta { display: none; } }
+/* The system's .nav-toggle base rule sits after its own min-width:768px query,
+   so it never hides on desktop (reported as a system bug). Local guard. */
+@media (min-width: 768px) { .sd-head .nav-toggle { display: none; } }
+
+/* A hairline ruler: the page's one recurring mark. It reads as a scale, not
+   as decoration — every section head sits on one. */
+.sd-ticks {
+  block-size: 7px;
+  border-block-start: 1px solid var(--line-200);
+  background-image: repeating-linear-gradient(to left, var(--line-200) 0 1px, transparent 1px 24px);
+  background-size: auto 7px;
+  background-repeat: repeat-x;
+}
+.sd-ticks--accent { border-block-start-color: color-mix(in oklab, var(--accent) 55%, transparent); background-image: repeating-linear-gradient(to left, color-mix(in oklab, var(--accent) 35%, transparent) 0 1px, transparent 1px 24px); }
+
+/* Section head: eyebrow + rule + heading + one paragraph. Same shape every
+   time, because a clinic page earns trust by repeating its shape. */
+.sd-head-block { display: grid; gap: var(--sp-3); margin-block-end: var(--sp-7); }
+.sd-head-block .sd-ticks { margin-block-end: var(--sp-2); }
+.sd-eyebrow-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.sd-measure { max-inline-size: 56ch; }
+
+/* -------------------------------------------------------------------- HERO */
+.sd-hero {
+  position: relative;
+  overflow: clip;
+  padding-block: clamp(1.75rem, 1rem + 3vw, 3.25rem) clamp(2rem, 1rem + 4vw, 4rem);
+  background:
+    radial-gradient(85% 65% at 88% -10%, var(--sd-wash) 0%, transparent 62%),
+    var(--paper);
+}
+.sd-hero__grid { display: grid; gap: var(--sp-7); align-items: center; }
+.sd-hero__text > * + * { margin-block-start: var(--sp-5); }
+.sd-hero .t-eyebrow { color: var(--accent); }
+.sd-display {
+  font-size: clamp(2.1rem, 1.35rem + 3.4vw, 3.5rem);
+  line-height: 1.16;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
+}
+.sd-hero__lede { max-inline-size: 40ch; color: var(--text-secondary); }
+.sd-hero .hero-actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.sd-facts {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: var(--sp-2) var(--sp-5);
+  font-size: var(--fs-1); color: var(--text-muted);
+}
+.sd-facts li { display: flex; align-items: baseline; gap: var(--sp-2); }
+.sd-facts li::before { content: ""; inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--accent); flex: none; transform: translateY(-2px); }
+
+/* The measurement figure: one section through a permanent molar, with the
+   enamel depth marked on a scale. It states the page's thesis — a tooth is
+   measured before it is treated — before a word of the method is read. */
+.sd-fig { margin: 0; display: grid; gap: var(--sp-3); justify-items: center; }
+.sd-fig__frame {
+  inline-size: min(23rem, 100%);
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+  border: 1px solid var(--line-200);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: var(--sp-2);
+  align-items: stretch;
+}
+.sd-fig__svg { inline-size: 100%; block-size: auto; display: block; overflow: visible; }
+.sd-fig__scale { position: relative; display: grid; align-content: space-between; font-family: var(--font-latin); font-size: 10px; color: var(--text-muted); font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+.sd-fig__scale span { display: flex; align-items: center; gap: 3px; }
+.sd-fig__scale span::before { content: ""; inline-size: 5px; block-size: 1px; background: var(--line-200); }
+.sd-fig__cap { max-inline-size: 34ch; text-align: center; color: var(--text-muted); font-size: var(--fs-micro); line-height: 1.6; }
+.sd-fig__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-micro); color: var(--text-muted); }
+.sd-fig__legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.sd-fig__legend i { inline-size: 8px; block-size: 8px; border-radius: 2px; flex: none; }
+.sd-fig__legend [data-swatch="enamel"] { background: color-mix(in oklab, var(--accent) 22%, var(--paper)); border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent); }
+.sd-fig__legend [data-swatch="dentin"] { background: color-mix(in oklab, var(--accent) 10%, var(--paper)); border: 1px solid color-mix(in oklab, var(--accent) 28%, transparent); }
+.sd-fig__legend [data-swatch="pulp"] { background: var(--accent); }
+
+/* ------------------------------------------------------------------ METHOD */
+.sd-method { padding-block: var(--section-y); background: var(--paper); }
+.sd-method__grid { display: grid; gap: var(--sp-6); align-items: start; }
+.sd-method__intro { display: grid; gap: var(--sp-3); }
+.sd-protocol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.sd-protocol li {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: var(--sp-4);
+  padding-block: var(--sp-5);
+  border-block-start: 1px solid var(--line-100);
+}
+.sd-protocol li:last-child { border-block-end: 1px solid var(--line-100); }
+.sd-protocol__n {
+  font-family: var(--font-latin); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-1); color: var(--accent); font-weight: var(--fw-bold);
+  padding-block-start: 3px;
+}
+.sd-protocol b { display: block; font-size: var(--fs-4); font-weight: var(--fw-semi); }
+.sd-protocol p { margin: var(--sp-1) 0 0; font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.7; max-inline-size: 46ch; }
+
+/* ------------------------------------------------------- PLAN (scroll scene)
+   The page's one long movement. A sticky panel holds the four steps of a
+   treatment plan; a hairline fills from the top as the reader scrolls, and
+   each step arrives as the line reaches it. The travel is exactly one screen
+   of scroll, so the panel never sits finished while the reader is still in it.
+   The movement reports position. It does not perform. */
+.sd-plan { background: var(--sd-wash); border-block: 1px solid var(--line-100); }
+.sd-plan__track { position: relative; block-size: 215vh; view-timeline-name: --plan; view-timeline-axis: block; }
+.sd-plan__sticky {
+  position: sticky; inset-block-start: 0;
+  block-size: 100svh;
+  display: flex; align-items: center;
+  padding-block: 4rem 1.5rem;
+}
+.sd-plan__grid { display: grid; gap: var(--sp-6); inline-size: 100%; }
+.sd-plan__read { display: grid; gap: var(--sp-2); align-content: start; }
+.sd-plan__mid { display: grid; gap: var(--sp-1); align-content: start; }
+.sd-plan__big {
+  position: relative; display: grid; margin: 0;
+  font-family: var(--font-latin); font-variant-numeric: tabular-nums;
+  font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); font-weight: var(--fw-bold);
+  line-height: 1.05; color: var(--accent); unicode-bidi: isolate;
+}
+.sd-plan__big span { grid-area: 1 / 1; opacity: 0; }
+.sd-plan__big span:first-child { opacity: 1; }
+.sd-plan__phase { position: relative; display: grid; block-size: 1.6em; font-size: var(--fs-5); font-weight: var(--fw-bold); line-height: 1.6; }
+.sd-plan__phase span { grid-area: 1 / 1; opacity: 0; color: var(--accent); }
+.sd-plan__phase span:first-child { opacity: 1; }
+.sd-plan__meta { font-size: var(--fs-micro); color: var(--text-muted); display: flex; gap: var(--sp-2); align-items: baseline; }
+.sd-plan__note { font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.7; max-inline-size: 34ch; }
+
+.sd-rail { position: relative; padding-inline-start: var(--sp-5); }
+.sd-rail__line,
+.sd-rail__fill {
+  position: absolute; inset-inline-start: 3px; inset-block: .55rem;
+  inline-size: 1px; background: var(--line-200);
+}
+.sd-rail__fill {
+  inline-size: 2px;
+  background: var(--accent);
+  transform-origin: top center;
+  transform: scaleY(1);
+}
+.sd-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-5); }
+.sd-step { position: relative; display: grid; gap: 2px; opacity: 1; }
+.sd-step__dot {
+  position: absolute; inset-inline-start: calc(var(--sp-5) * -1);
+  inset-block-start: .4rem;
+  inline-size: 7px; block-size: 7px; border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+}
+.sd-step__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.sd-step b { font-size: var(--fs-3); font-weight: var(--fw-semi); }
+.sd-step__t { font-size: var(--fs-micro); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-step p { margin: 0; font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.7; max-inline-size: 44ch; }
+
+/* --------------------------------------------------------------- TREATMENTS */
+.sd-treat { padding-block: var(--section-y); background: var(--paper); }
+.sd-treat__wrap { border-radius: var(--r-lg); max-block-size: none; }
+.sd-treat__table { inline-size: 100%; }
+.sd-treat caption { text-align: start; padding: var(--sp-3) var(--sp-4); color: var(--text-muted); font-size: var(--fs-micro); line-height: 1.6; }
+.sd-treat tbody th { font-weight: var(--fw-semi); color: var(--ink-900); }
+.sd-treat .sd-dur { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Phones: the four-column table becomes six stacked cards. The markup stays a
+   table, so the row/column relationships survive for a screen reader; only the
+   rendering changes. A horizontally scrolling table would hide the one column
+   that explains the treatment, which is the column worth reading. */
+@media (max-width: 767px) {
+  .sd-treat__wrap { border: 0; border-radius: 0; overflow: visible; }
+  .sd-treat__table thead { display: none; }
+  .sd-treat__table, .sd-treat__table tbody, .sd-treat__table tr, .sd-treat__table th, .sd-treat__table td { display: block; }
+  .sd-treat__table caption { display: block; inline-size: 100%; padding-inline: 0; padding-block-end: var(--sp-3); }
+  .sd-treat__table tr {
+    padding-block: var(--sp-4);
+    border-block-start: 1px solid var(--line-200);
+  }
+  /* The zebra is a table aid; on stacked cards it reads as a highlight. */
+  .sd-treat__table tbody tr:nth-child(even) { background: none; }
+  .sd-treat__table tbody th { font-size: var(--fs-3); margin-block-end: var(--sp-2); text-align: start; }
+  .sd-treat__table td {
+    display: flex; align-items: baseline; gap: var(--sp-2);
+    padding: 2px 0; border: 0; background: none;
+    text-align: start;
+  }
+  /* The label takes the start and pushes the value to the end, so the value
+     stays one run of text instead of being spread by space-between. */
+  .sd-treat__table td::before {
+    content: attr(data-label);
+    font-size: var(--fs-micro);
+    color: var(--text-muted);
+    font-weight: var(--fw-normal);
+    margin-inline-end: auto;
+  }
+  .sd-treat__table td[data-label="إيه اللي بيتغيّر"] { display: block; margin-block-start: var(--sp-2); }
+  .sd-treat__table td[data-label="إيه اللي بيتغيّر"]::before { display: block; margin-block-end: 2px; }
+}
+
+/* --------------------------------------------------------------- INSTRUMENTS
+   Four tools, drawn as line art. No stock photo of a clinic, no borrowed
+   photograph of a stranger's smile: the page shows the equipment instead,
+   which is what the clinic can actually stand behind. */
+.sd-tools { padding-block: var(--section-y); background: var(--surface-50); }
+.sd-tools__grid { display: grid; gap: var(--sp-4); }
+.sd-tool {
+  display: grid; gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--paper);
+  border: 1px solid var(--line-200);
+  border-radius: var(--r-card);
+  transition: border-color var(--dur-3) var(--ease-standard);
+}
+.sd-tool:hover { border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
+.sd-tool__art { color: var(--accent); }
+.sd-tool__art svg { inline-size: 100%; block-size: auto; max-inline-size: 9rem; }
+.sd-tool b { font-size: var(--fs-4); font-weight: var(--fw-semi); }
+.sd-tool p { margin: 0; font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.7; }
+.sd-tool__spec { font-size: var(--fs-micro); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------------------- VISIT */
+.sd-visit { padding-block: var(--section-y); background: var(--paper); }
+.sd-visit__grid { display: grid; gap: var(--sp-6); align-items: start; }
+.sd-visit .accordion { border-block-start: 1px solid var(--line-200); }
+.sd-visit .accordion summary { font-size: var(--fs-3); }
+.sd-visit .accordion summary:hover { color: var(--accent); }
+
+/* ------------------------------------------------------------------ BOOKING */
+.sd-book { padding-block: var(--section-y); background: var(--paper); color: var(--text); }
+.sd-book__inner {
+  background: var(--surface-50);
+  border: 1px solid var(--line-200);
+  border-radius: var(--r-xl);
+  padding: clamp(1.25rem, .75rem + 2vw, 2.5rem);
+}
+.sd-book__grid { display: grid; gap: var(--sp-6); align-items: start; }
+.sd-book__intro { display: grid; gap: var(--sp-3); }
+.sd-book__form { display: grid; gap: var(--sp-4); }
+.sd-book .field { display: grid; gap: var(--sp-2); }
+.sd-book .field-row { display: grid; gap: var(--sp-4); }
+.sd-book .form-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-block-start: var(--sp-1); }
+.sd-book__note { font-size: var(--fs-micro); color: var(--text-muted); line-height: 1.6; max-inline-size: 40ch; }
+.sd-book__meta { display: grid; gap: var(--sp-2); padding-block-start: var(--sp-4); border-block-start: 1px solid var(--line-200); font-size: var(--fs-1); color: var(--text-secondary); }
+.sd-book__meta b { color: var(--ink-900); font-weight: var(--fw-semi); }
+@media (min-width: 768px) { .sd-book .field-row { grid-template-columns: 1fr 1fr; } }
+
+/* ------------------------------------------------------------------- FOOTER */
+.sd-foot { padding-block: var(--sp-8) var(--sp-9); background: var(--paper); border-block-start: 1px solid var(--line-200); }
+.sd-foot__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); flex-wrap: wrap; }
+.sd-motion { margin-block-start: var(--sp-7); border-block-start: 1px solid var(--line-100); padding-block-start: var(--sp-4); }
+.sd-motion summary {
+  cursor: pointer; font-size: var(--fs-1); color: var(--text-muted);
+  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4);
+}
+.sd-motion summary::-webkit-details-marker { display: none; }
+.sd-motion summary::after {
+  content: ""; inline-size: .75rem; block-size: .75rem; flex: none;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 8l5 5 5-5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--dur-3) var(--ease-standard);
+}
+.sd-motion[open] summary::after { transform: rotate(180deg); }
+.sd-motion summary:hover { color: var(--accent); }
+.sd-motion__body { margin-block-start: var(--sp-4); font-size: var(--fs-1); color: var(--text-secondary); line-height: 1.75; max-inline-size: var(--measure-ui); }
+.sd-motion__body ul { margin: var(--sp-3) 0; padding-inline-start: var(--sp-5); display: grid; gap: var(--sp-2); }
+.sd-motion__body b { color: var(--ink-900); }
+.sd-foot__legal { margin-block-start: var(--sp-6); display: grid; gap: var(--sp-2); color: var(--text-muted); max-inline-size: var(--measure-ui); }
+@media (min-width: 768px) { .sd-actionbar { display: none; } }
+
+/* ==========================================================================
+   MOTION LAYER
+   Three durations, all from the system: --dur-3 state, --dur-5 reveal,
+   --dur-6 a figure arriving. The long movement is scroll-linked, not timed.
+   ========================================================================== */
+
+/* 1. THE MEASUREMENT — the section draws once as the page opens, and the
+      enamel depth settles on the scale. 1000ms, once, then still forever.
+      Job: say what the page is about (measured treatment) before it is read. */
+.sd-fig .d { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sd-fig__depth { transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .sd-fig .d { animation: sd-draw 1000ms var(--ease-out) both; }
+  .sd-fig__depth { animation: sd-settle 1000ms var(--ease-out) both; }
+  .sd-fig__depth-line { animation: sd-fade 1000ms var(--ease-out) 320ms both; }
+}
+@keyframes sd-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sd-settle { from { transform: translateY(-14px); } to { transform: translateY(0); } }
+@keyframes sd-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* 2. THE PLAN — scroll-linked, one timeline for the line, the dots and the
+      phase name, so they cannot drift apart. */
+.sd-rail__fill { transform: scaleY(0); }
+.sd-step { opacity: .66; }
+.sd-step__dot { background: var(--paper); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-rail__fill {
+      animation: sd-fill linear both;
+      animation-timeline: --plan;
+      animation-range: contain 0% contain 100%;
+    }
+    .sd-step { animation: sd-step-1 linear both; animation-timeline: --plan; animation-range: contain 0% contain 100%; }
+    .sd-step:nth-child(2) { animation-name: sd-step-2; }
+    .sd-step:nth-child(3) { animation-name: sd-step-3; }
+    .sd-step:nth-child(4) { animation-name: sd-step-4; }
+    .sd-plan__phase [data-phase="1"], .sd-plan__big [data-phase="1"] { animation: sd-phase-1 steps(1, end) both; animation-timeline: --plan; animation-range: contain 0% contain 100%; }
+    .sd-plan__phase [data-phase="2"], .sd-plan__big [data-phase="2"] { animation: sd-phase-2 steps(1, end) both; animation-timeline: --plan; animation-range: contain 0% contain 100%; }
+    .sd-plan__phase [data-phase="3"], .sd-plan__big [data-phase="3"] { animation: sd-phase-3 steps(1, end) both; animation-timeline: --plan; animation-range: contain 0% contain 100%; }
+    .sd-plan__phase [data-phase="4"], .sd-plan__big [data-phase="4"] { animation: sd-phase-4 steps(1, end) both; animation-timeline: --plan; animation-range: contain 0% contain 100%; }
+  }
+}
+@keyframes sd-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes sd-step-1 { 0% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes sd-step-2 { 0%, 18% { opacity: .66; } 26%, 100% { opacity: 1; } }
+@keyframes sd-step-3 { 0%, 44% { opacity: .66; } 52%, 100% { opacity: 1; } }
+@keyframes sd-step-4 { 0%, 70% { opacity: .66; } 78%, 100% { opacity: 1; } }
+@keyframes sd-phase-1 { 0%, 22% { opacity: 1; } 26%, 100% { opacity: 0; } }
+@keyframes sd-phase-2 { 0%, 22% { opacity: 0; } 26%, 46% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes sd-phase-3 { 0%, 46% { opacity: 0; } 50%, 72% { opacity: 1; } 76%, 100% { opacity: 0; } }
+@keyframes sd-phase-4 { 0%, 72% { opacity: 0; } 76%, 100% { opacity: 1; } }
+
+/* Without a scroll timeline the scene is a plain, complete list: the line is
+   full, every step is at full ink. The information is identical. */
+@supports not (animation-timeline: view()) {
+  .sd-rail__fill { transform: scaleY(1); }
+  .sd-step { opacity: 1; }
+  .sd-plan__phase span, .sd-plan__big span { opacity: 1; }
+  .sd-plan__big { display: none; }
+  .sd-plan__phase { block-size: auto; display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); font-size: var(--fs-3); }
+  .sd-plan__phase span + span::before { content: "·"; margin-inline-end: var(--sp-3); color: var(--text-muted); }
+  .sd-plan__track { block-size: auto; }
+  .sd-plan__sticky { position: static; block-size: auto; padding-block: var(--section-y); }
+}
+
+/* Reduced motion: nothing is hidden and nothing waits for a scroll. */
+@media (prefers-reduced-motion: reduce) {
+  .sd-rail__fill { transform: none; }
+  .sd-step { opacity: 1; animation: none; }
+  .sd-plan__phase span { opacity: 1; animation: none; }
+  .sd-plan__big { display: none; }
+  .sd-plan__phase { block-size: auto; display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); font-size: var(--fs-3); }
+  .sd-plan__phase span + span::before { content: "·"; margin-inline-end: var(--sp-3); color: var(--text-muted); }
+  .sd-fig .d { animation: none; }
+  .sd-fig__depth, .sd-fig__depth-line { animation: none; }
+  .sd-tool, .sd-card { transition: none; }
+}
+
+/* ==========================================================================
+   RESPONSIVE — mobile first; two columns start at 900px.
+   ========================================================================== */
+@media (min-width: 640px) {
+  .sd-tools__grid { grid-template-columns: 1fr 1fr; }
+}
+/* Phone: the drawing sits beside its text, so four tools do not become four
+   half-empty screens. */
+@media (max-width: 639px) {
+  .sd-tool {
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: var(--sp-4);
+    align-items: start;
+    padding: var(--sp-4);
+  }
+  .sd-tool__art { grid-row: 1 / span 3; }
+  .sd-tool__art svg { max-inline-size: 4.5rem; }
+  .sd-tool b { font-size: var(--fs-3); }
+}
+@media (min-width: 900px) {
+  .sd-hero__grid { grid-template-columns: 1.02fr .98fr; gap: var(--sp-8); }
+  .sd-fig__frame { inline-size: min(26rem, 100%); }
+  .sd-method__grid { grid-template-columns: .8fr 1.2fr; gap: var(--sp-8); }
+  /* Desktop: the panel fills its screen instead of floating in the middle.
+     The readout column runs the full height — eyebrow at the top, the phase
+     numeral in the middle, the note at the bottom — which is how a machine
+     that measures something would lay itself out. */
+  .sd-plan__sticky { align-items: stretch; }
+  .sd-plan__grid { grid-template-columns: .82fr 1.18fr; gap: var(--sp-8); align-content: stretch; }
+  .sd-plan__read { grid-template-rows: auto 1fr auto; gap: var(--sp-4); }
+  .sd-plan__mid { align-content: center; }
+  .sd-rail { align-self: center; }
+  .sd-steps { gap: var(--sp-6); }
+  .sd-plan__note { font-size: var(--fs-2); }
+  .sd-tools__grid { grid-template-columns: repeat(4, 1fr); }
+  .sd-visit__grid { grid-template-columns: .85fr 1.15fr; gap: var(--sp-8); }
+  .sd-book__grid { grid-template-columns: .85fr 1.15fr; gap: var(--sp-8); }
+  .sd-plan__track { block-size: 230vh; }
+}
+
+/* Phone: the figure keeps its scale but loses its caption line, and the plan
+   scene tightens so four steps fit one screen without shrinking the type. */
+@media (max-width: 560px) {
+  .sd-hero { padding-block: var(--sp-5) var(--sp-6); }
+  .sd-hero__grid { gap: var(--sp-5); }
+  .sd-hero__text > * + * { margin-block-start: var(--sp-4); }
+  .sd-display { font-size: clamp(1.95rem, 1.3rem + 3vw, 2.5rem); }
+  .sd-fig__frame { inline-size: min(19rem, 100%); }
+  .sd-fig__cap { display: none; }
+  .sd-plan__sticky { padding-block: 4rem 5rem; }
+  .sd-plan__grid { gap: var(--sp-4); }
+  .sd-steps { gap: var(--sp-4); }
+  .sd-step p { font-size: var(--fs-micro); }
+  .sd-step b { font-size: var(--fs-2); }
+  .sd-plan__note { display: none; }
+  .sd-plan__big { display: none; }
+}
+
+/* Section rhythm one notch tighter than the system default: on a page whose
+   middle scene is a full screen, the space between sections is the only place
+   the reader can lose the thread. */
+:root { --section-y: clamp(2.25rem, 1rem + 3.2vw, 4rem); }
+
+/* Focus: the system ring resolves to near-black in the dark scopes here,
+   which is invisible on this page. Same ring, accent colour, both themes. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
